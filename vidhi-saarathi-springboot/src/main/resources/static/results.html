@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Analysis Results - Vidhi Saarathi AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .version-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .query-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 1.1em;
+        }
+
+        .character-counter {
+            text-align: right;
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .character-counter.warning {
+            color: #f59e0b;
+        }
+
+        .character-counter.error {
+            color: #ef4444;
+        }
+
+        #user-query {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        #user-query:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        #analyze-btn {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        #analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        #analyze-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tips-section {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .tips-section h4 {
+            color: #0369a1;
+            margin-bottom: 10px;
+        }
+
+        .tips-section ul {
+            margin-left: 20px;
+            color: #0c4a6e;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #3b82f6;
+            font-size: 1.2em;
+        }
+
+        .loading-steps {
+            margin-top: 15px;
+            font-size: 0.95em;
+            color: #6b7280;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e5e7eb;
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .analysis-success {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .analysis-header {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 20px;
+        }
+
+        .analysis-header h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.5em;
+        }
+
+        .analysis-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .performance-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+        }
+
+        .performance-badge.fast {
+            background: rgba(34, 197, 94, 0.8);
+        }
+
+        .performance-badge.medium {
+            background: rgba(245, 158, 11, 0.8);
+        }
+
+        .performance-badge.slow {
+            background: rgba(239, 68, 68, 0.8);
+        }
+
+        .analysis-content {
+            padding: 25px;
+        }
+
+        .legal-analysis .domain-section,
+        .legal-analysis .priority-section,
+        .legal-analysis .explanation-section,
+        .legal-analysis .actions-section,
+        .legal-analysis .laws-section,
+        .legal-analysis .disclaimer-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .legal-analysis h3 {
+            color: #1e40af;
+            margin: 0 0 15px 0;
+            font-size: 1.2em;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 1px solid #fecaca;
+            border-left: 4px solid #ef4444;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .error-message h3 {
+            color: #dc2626;
+            margin: 0 0 15px 0;
+        }
+
+        .system-info {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9em;
+        }
+
+        .retry-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .analysis-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Vidhi Saarathi AI</h1>
+            <p>Enhanced Legal Analysis Platform for Indian Law</p>
+            <div class="version-badge">v4.1 - Enhanced Performance</div>
+        </div>
+        
+        <div class="content">
+            <div class="query-section">
+                <label for="user-query">Enter your legal query or describe your legal issue:</label>
+                <textarea id="user-query" placeholder="Example: 'My landlord is not returning my security deposit after 6 months' or 'What are the legal implications of Section 420 IPC?'" maxlength="2000"></textarea>
+                <div class="character-counter" id="char-counter">0/2000 characters</div>
+                <button id="analyze-btn">🔍 Analyze Legal Issue</button>
+                
+                <div class="tips-section">
+                    <h4>💡 Tips for Better Results:</h4>
+                    <ul>
+                        <li>Keep queries under 2000 characters for optimal performance</li>
+                        <li>Be specific about your situation and location in India</li>
+                        <li>Mention relevant dates, amounts, or parties involved</li>
+                        <li>Use Ctrl+Enter as a shortcut to analyze</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="loading">
+                <div class="spinner"></div>
+                Analyzing your legal query with enhanced AI...
+                <div class="loading-steps" id="loading-steps">
+                    <div>🤖 Selecting optimal AI model...</div>
+                </div>
+            </div>
+            
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        // ✅ Enhanced API Configuration
+        const API_BASE_URL = 'https://vidhi-saarathi-ai.onrender.com';
+
+        // Character counter functionality
+        const queryInput = document.getElementById('user-query');
+        const charCounter = document.getElementById('char-counter');
+        const analyzeBtn = document.getElementById('analyze-btn');
+
+        if (queryInput && charCounter) {
+            queryInput.addEventListener('input', function() {
+                const length = this.value.length;
+                charCounter.textContent = `${length}/2000 characters`;
+                
+                // Update styling based on length
+                charCounter.className = 'character-counter';
+                if (length > 1800) {
+                    charCounter.classList.add('error');
+                } else if (length > 1500) {
+                    charCounter.classList.add('warning');
+                }
+                
+                // Disable button if too long
+                if (analyzeBtn) {
+                    analyzeBtn.disabled = length > 2000;
+                }
+            });
+        }
+
+        // Loading steps simulation
+        let loadingStepIndex = 0;
+        const loadingSteps = [
+            '🤖 Selecting optimal AI model...',
+            '🔑 Authenticating with secure API keys...',
+            '⚖️ Processing legal analysis...',
+            '📖 Referencing Indian law databases...',
+            '🎯 Generating priority assessment...',
+            '📋 Preparing actionable recommendations...'
+        ];
+
+        let loadingInterval;
+
+        function startLoadingSteps() {
+            const loadingStepsDiv = document.getElementById('loading-steps');
+            if (!loadingStepsDiv) return;
+            
+            loadingStepIndex = 0;
+            loadingInterval = setInterval(() => {
+                if (loadingStepIndex < loadingSteps.length - 1) {
+                    loadingStepIndex++;
+                    loadingStepsDiv.innerHTML = `<div>${loadingSteps[loadingStepIndex]}</div>`;
+                }
+            }, 2000);
+        }
+
+        function stopLoadingSteps() {
+            if (loadingInterval) {
+                clearInterval(loadingInterval);
+            }
+        }
+
+        // ✅ Enhanced Result Display Function
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (data && data.success) {
+                // Determine performance badge
+                const processingTime = data.metadata?.processingTime || 0;
+                let performanceClass = 'fast';
+                let performanceText = 'Fast';
+                
+                if (processingTime > 30000) {
+                    performanceClass = 'slow';
+                    performanceText = 'Detailed';
+                } else if (processingTime > 15000) {
+                    performanceClass = 'medium';
+                    performanceText = 'Thorough';
+                }
+
+                resultsDiv.innerHTML = `
+                    <div class="analysis-success">
+                        <div class="analysis-header">
+                            <h2>✅ Enhanced Legal Analysis Complete</h2>
+                            <div class="analysis-meta">
+                                <span><strong>AI Model:</strong> ${data.metadata?.model || 'Advanced AI'}</span>
+                                <span><strong>Processing:</strong> ${processingTime}ms</span>
+                                <span><strong>API Key:</strong> ${data.metadata?.keyUsed || 'Primary'}</span>
+                                ${data.metadata?.retryCount > 0 ? `<span><strong>Retries:</strong> ${data.metadata.retryCount}</span>` : ''}
+                                <span class="performance-badge ${performanceClass}">${performanceText} Response</span>
+                            </div>
+                        </div>
+                        <div class="analysis-content">
+                            ${data.analysis}
+                        </div>
+                        <div class="system-info">
+                            ✨ Enhanced with ${data.systemInfo?.totalModels || 3} AI models, ${data.systemInfo?.totalKeys || 3} API keys, intelligent timeout handling, and automatic retry logic
+                        </div>
+                    </div>
+                `;
+                resultsDiv.style.display = 'block';
+                
+                // Scroll to results
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                throw new Error(data?.error || 'No analysis data received');
+            }
+        }
+
+        // ✅ Enhanced Legal Analysis Function
+        async function analyzeQuery() {
+            const queryInput = document.getElementById('user-query');
+            const resultsDiv = document.getElementById('results');
+            const loadingDiv = document.getElementById('loading');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            
+            if (!queryInput || !queryInput.value.trim()) {
+                alert('⚖️ Please enter your legal query before analyzing.');
+                return;
+            }
+            
+            const query = queryInput.value.trim();
+            
+            if (query.length < 10) {
+                alert('⚖️ Please provide a more detailed legal query (at least 10 characters).');
+                return;
+            }
+
+            if (query.length > 2000) {
+                alert('⚖️ Query too long! Please limit to 2000 characters for optimal performance.');
+                return;
+            }
+            
+            try {
+                // Show enhanced loading state
+                loadingDiv.style.display = 'block';
+                resultsDiv.style.display = 'none';
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '🔄 Analyzing with Enhanced AI...';
+                
+                // Start loading steps animation
+                startLoadingSteps();
+                
+                console.log('🔍 Calling enhanced backend API:', `${API_BASE_URL}/api/analyze`);
+                console.log('📏 Query length:', query.length);
+                
+                const startTime = Date.now();
+                
+                // Call enhanced backend API
+                const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+                
+                const clientRequestTime = Date.now() - startTime;
+                console.log('📡 Response status:', response.status);
+                console.log('⏱️ Client request time:', clientRequestTime + 'ms');
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ Response data received');
+                console.log('🤖 AI Model used:', data.metadata?.model);
+                console.log('🔑 API Key used:', data.metadata?.keyUsed);
+                console.log('🔄 Total attempts:', data.metadata?.totalAttempts);
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+                
+            } catch (error) {
+                console.error('❌ API Call failed:', error);
+                
+                // Enhanced error display with technical details
+                resultsDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>⚠️ Analysis Error</h3>
+                        <p><strong>We encountered an issue while analyzing your legal query:</strong></p>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        
+                        <div style="margin-top: 20px;">
+                            <h4>💡 Enhanced Troubleshooting Tips:</h4>
+                            <ul style="margin-left: 20px; margin-top: 10px;">
+                                <li><strong>Query Length:</strong> Try shortening your query (current: ${query.length}/2000 characters)</li>
+                                <li><strong>Server Status:</strong> Check if backend is running with enhanced timeout</li>
+                                <li><strong>Network:</strong> Verify stable internet connection</li>
+                                <li><strong>API Keys:</strong> Ensure Google API keys have no IP restrictions</li>
+                                <li><strong>Rate Limits:</strong> You may have hit API quotas - try again in 2-3 minutes</li>
+                                <li><strong>Complex Queries:</strong> Very detailed legal questions may take longer</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 10px; background: #f3f4f6; border-radius: 6px;">
+                            <small><strong>Technical Info:</strong> Enhanced backend v4.1 with intelligent retry and 3-minute timeout</small>
+                        </div>
+                        
+                        <button class="retry-btn" onclick="analyzeQuery()">🔄 Try Again with Enhanced System</button>
+                    </div>
+                `;
+                resultsDiv.style.display = 'block';
+                
+            } finally {
+                // Reset loading state
+                stopLoadingSteps();
+                loadingDiv.style.display = 'none';
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '🔍 Analyze Legal Issue';
+            }
+        }
+
+        // ✅ Enhanced Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏛️ Vidhi Saarathi AI Enhanced Frontend Loaded (v4.1)');
+            
+            // Connect analyze button
+            const analyzeBtn = document.getElementById('analyze-btn');
+            if (analyzeBtn) {
+                analyzeBtn.addEventListener('click', analyzeQuery);
+                console.log('✅ Enhanced analyze button connected');
+            }
+            
+            // Enable Ctrl+Enter to analyze
+            const queryInput = document.getElementById('user-query');
+            if (queryInput) {
+                queryInput.addEventListener('keydown', function(e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        analyzeQuery();
+                    }
+                });
+                console.log('✅ Enhanced query input connected (Ctrl+Enter to analyze)');
+            }
+            
+            // Enhanced backend connection test
+            fetch(`${API_BASE_URL}/health`)
+                .then(res => res.json())
+                .then(data => {
+                    console.log('🏥 Enhanced backend health check:', data);
+                    console.log(`✅ Connected to enhanced backend v${data.version || '4.1'}`);
+                    console.log(`🤖 Features: ${Object.keys(data.features || {}).join(', ')}`);
+                    
+                    // Show connection status to user
+                    const connectionStatus = document.createElement('div');
+                    connectionStatus.style.cssText = `
+                        position: fixed; 
+                        bottom: 20px; 
+                        right: 20px; 
+                        background: #10b981; 
+                        color: white; 
+                        padding: 8px 16px; 
+                        border-radius: 20px; 
+                        font-size: 0.85em;
+                        z-index: 1000;
+                        opacity: 0.9;
+                    `;
+                    connectionStatus.innerHTML = `✅ Enhanced Backend v${data.version || '4.1'} Connected`;
+                    document.body.appendChild(connectionStatus);
+                    
+                    // Auto-hide after 3 seconds
+                    setTimeout(() => {
+                        if (connectionStatus.parentNode) {
+                            connectionStatus.remove();
+                        }
+                    }, 3000);
+                })
+                .catch(err => {
+                    console.warn('⚠️ Enhanced backend health check failed:', err.message);
+                    
+                    // Show connection warning
+                    const connectionWarning = document.createElement('div');
+                    connectionWarning.style.cssText = `
+                        position: fixed; 
+                        bottom: 20px; 
+                        right: 20px; 
+                        background: #f59e0b; 
+                        color: white; 
+                        padding: 8px 16px; 
+                        border-radius: 20px; 
+                        font-size: 0.85em;
+                        z-index: 1000;
+                    `;
+                    connectionWarning.innerHTML = `⚠️ Backend Connection Issue`;
+                    document.body.appendChild(connectionWarning);
+                });
+                
+            // Check quota status
+            fetch(`${API_BASE_URL}/api/quota`)
+                .then(res => res.json())
+                .then(data => {
+                    console.log('📊 API Quota Status:', data.summary);
+                })
+                .catch(err => {
+                    console.warn('⚠️ Quota check failed:', err.message);
+                });
+        });
+    </script>
+</body>
+</html>
